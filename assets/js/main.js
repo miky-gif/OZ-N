@@ -5,12 +5,24 @@
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
-  /* ---------- En-tête : ombre au défilement ---------- */
+  /* ---------- En-tête et bouton « retour en haut » au défilement ---------- */
   var header = document.querySelector(".site-header");
-  if (header) {
-    var onScroll = function () { header.classList.toggle("is-scrolled", window.scrollY > 60); };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
+  var toTop = document.querySelector(".to-top");
+  var onScroll = function () {
+    var y = window.scrollY;
+    if (header) header.classList.toggle("is-scrolled", y > 60);
+    if (toTop) toTop.classList.toggle("is-visible", y > window.innerHeight * 1.2);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  if (toTop) {
+    toTop.addEventListener("click", function (e) {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+      // Au clavier (detail = 0), le focus revient en haut de page
+      var skip = document.querySelector(".skip-link");
+      if (skip && e.detail === 0) skip.focus({ preventScroll: true });
+    });
   }
 
   /* ---------- Menu mobile ---------- */
@@ -143,7 +155,9 @@
     [".quick-links .grid > *", "up", 0.1],
     [".stack > *, .quote-block > *, .apply-aside > *, .faq-aside > *", "up", 0.08],
     [".section .grid > *, .logo-grid > *, .calendar > *, .event-list > *, .faq__item, .filters", "up", 0.07],
-    [".photo-collage__main, .framed-photo, .story-photo, .solidarity-photo", "photo"],
+    [".key-figure", "up", 0.1],
+    [".photo-collage__main, .framed-photo, .story-photo, .solidarity-photo, .territory-visual > img, .join-photo, .founder__photo", "photo"],
+    [".territory-visual__card", "right", 0, 0.4],
     [".photo-collage__small", "up", 0, 0.35],
     [".photo-collage__badge", "right", 0, 0.55],
     [".partners-intro", "left"],
